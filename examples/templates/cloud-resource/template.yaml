@@ -1,0 +1,45 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: cloud-database
+  title: Request a PostgreSQL database
+  description: Adds a call to the platform's database module; HCP Terraform plans, checks policy and applies after approval.
+  annotations:
+    platform.io/template-version: 1.4.0
+spec:
+  owner: group:default/team-platform
+  type: resource
+  parameters:
+    - title: Database
+      required: [service, env, size]
+      properties:
+        service: { title: Service, type: string, ui:field: EntityPicker, ui:options: { catalogFilter: { kind: Component } } }
+        env: { title: Environment, type: string, enum: [dev, test, staging, prod] }
+        size: { title: Size, type: string, enum: [small, medium, large], description: "Maps to approved Azure Database for PostgreSQL – Flexible Server SKUs" }
+        highAvailability: { title: Zone-redundant HA, type: boolean, default: false }
+    - title: Repository
+      properties:
+        repoUrl:
+          type: string
+          default: github.com?owner=Cloud-Deployment-Resources-asimshahibm&repo=infra-live
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts: [github.com]
+            requestUserCredentials: { secretsKey: USER_OAUTH_TOKEN, additionalScopes: { github: [repo] } }
+  steps:
+    - id: render
+      action: fetch:template
+      input:
+        url: ./skeleton            # stacks/<service>/<env>/database.tf calling app.terraform.io/<org>/database/azure vX
+        values: { service: "${{ parameters.service }}", env: "${{ parameters.env }}", size: "${{ parameters.size }}", ha: "${{ parameters.highAvailability }}" }
+    - id: pr
+      action: publish:github:pull-request
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        branchName: db-${{ parameters.env }}-${{ parameters.service | parseEntityRef | pick('name') }}
+        title: "Database for ${{ parameters.service }} (${{ parameters.env }}, ${{ parameters.size }})"
+        description: HCP Terraform will post plan, cost estimate and policy results on this PR.
+        token: ${{ secrets.USER_OAUTH_TOKEN }}
+  output:
+    links:
+      - { title: Pull request, url: "${{ steps.pr.output.remoteUrl }}" }

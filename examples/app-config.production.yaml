@@ -1,0 +1,95 @@
+# portal/app-config.production.yaml — every ${VAR} is injected from ExternalSecrets (Azure Key Vault / Vault).
+app:
+  title: Developer Portal
+  baseUrl: https://portal.<domain>
+backend:
+  baseUrl: https://portal.<domain>
+  listen: { port: 7007 }
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: 5432
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      ssl: { rejectUnauthorized: true }
+auth:
+  environment: production
+  providers:
+    microsoft:
+      production:
+        clientId: ${AZURE_CLIENT_ID}
+        clientSecret: ${AZURE_CLIENT_SECRET}
+        tenantId: ${AZURE_TENANT_ID}
+        domainHint: ${AZURE_TENANT_ID}
+        signIn:
+          resolvers:
+            - resolver: userIdMatchingUserEntityAnnotation
+    github:                                  # user tokens for templates (act as the user)
+      production:
+        clientId: ${GITHUB_OAUTH_CLIENT_ID}
+        clientSecret: ${GITHUB_OAUTH_CLIENT_SECRET}
+integrations:
+  github:
+    - host: github.com
+      apps:
+        - $include: /secrets/github-app/github-app.yaml   # read-only GitHub App (catalog discovery)
+catalog:
+  rules:
+    - allow: [Component, System, Domain, API, Resource, Location, Group, User, Template]
+  locations:
+    - type: url
+      target: https://github.com/Cloud-Deployment-Resources-asimshahibm/portal-templates/blob/main/all.yaml
+      rules: [{ allow: [Template] }]
+    - type: url
+      target: https://github.com/Cloud-Deployment-Resources-asimshahibm/catalog/blob/main/all.yaml
+  providers:
+    github:
+      services:
+        organization: Cloud-Deployment-Resources-asimshahibm
+        catalogPath: /catalog-info.yaml
+        filters: { topic: { include: [backstage] } }
+        schedule: { frequency: { minutes: 30 }, timeout: { minutes: 3 } }
+    microsoftGraphOrg:
+      default:
+        tenantId: ${AZURE_TENANT_ID}
+        clientId: ${AZURE_CLIENT_ID}
+        clientSecret: ${AZURE_CLIENT_SECRET}
+        user:
+          filter: accountEnabled eq true and userType eq 'Member'
+        group:
+          filter: startswith(displayName,'team-')
+        schedule: { frequency: { hours: 1 }, timeout: { minutes: 10 } }
+techdocs:
+  builder: external
+  publisher:
+    type: azureBlobStorage
+    azureBlobStorage:
+      containerName: techdocs
+      credentials:
+        accountName: ${TECHDOCS_STORAGE_ACCOUNT}
+kubernetes:
+  serviceLocatorMethod: { type: multiTenant }
+  clusterLocatorMethods:
+    - type: config
+      clusters:
+        - name: plat-prod
+          url: ${K8S_PROD_API_URL}
+          authProvider: azure           # workload identity, read-only binding
+          caData: ${K8S_PROD_CA_DATA}
+argocd:
+  appLocatorMethods:
+    - type: config
+      instances:
+        - name: argocd
+          url: https://argocd.<domain>
+          token: ${ARGOCD_READONLY_TOKEN}
+datadog:
+  site: datadoghq.com
+pagerDuty:
+  apiBaseUrl: https://api.pagerduty.com
+sonarqube:
+  baseUrl: https://sonarqube.<domain>
+  apiKey: ${SONARQUBE_TOKEN}
+permission:
+  enabled: true

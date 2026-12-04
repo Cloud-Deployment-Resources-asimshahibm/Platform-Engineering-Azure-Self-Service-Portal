@@ -1,0 +1,1277 @@
+{
+ "lanes": {
+  "dev": {
+   "label": "Developer",
+   "color": "#0f766e",
+   "icon": "users.png"
+  },
+  "portal": {
+   "label": "Self-service portal",
+   "color": "#36BAA2",
+   "icon": "si-backstage.svg"
+  },
+  "git": {
+   "label": "GitHub",
+   "color": "#334155",
+   "icon": "si-github.svg"
+  },
+  "ci": {
+   "label": "CI/CD pipeline",
+   "color": "#2563eb",
+   "icon": "si-githubactions.svg"
+  },
+  "sec": {
+   "label": "Security",
+   "color": "#dc2626",
+   "icon": "lu-shield-check.svg"
+  },
+  "appr": {
+   "label": "Approvers",
+   "color": "#7c3aed",
+   "icon": "lu-user-check.svg"
+  },
+  "itsm": {
+   "label": "ServiceNow / ITSM",
+   "color": "#0f766e",
+   "icon": "lu-ticket.svg"
+  },
+  "ops": {
+   "label": "SRE / Operations",
+   "color": "#d97706",
+   "icon": "si-pagerduty.svg"
+  },
+  "tf": {
+   "label": "HCP Terraform",
+   "color": "#7c3aed",
+   "icon": "si-terraform.svg"
+  },
+  "k8s": {
+   "label": "Kubernetes (GitOps)",
+   "color": "#326CE5",
+   "icon": "si-kubernetes.svg"
+  },
+  "cloud": {
+   "label": "Azure cloud",
+   "color": "#0369a1",
+   "icon": "az-management-groups.png"
+  },
+  "idp": {
+   "label": "Microsoft Entra ID",
+   "color": "#0078d4",
+   "icon": "az-entra.png"
+  }
+ },
+ "diagrams": [
+  {
+   "kind": "layers",
+   "name": "ssp-architecture",
+   "title": "Azure Self-Service Portal — architecture",
+   "subtitle": "Backstage on Azure Kubernetes Service (AKS) · reads live state with read-only identities · writes only through PRs and governed APIs, as the user",
+   "bands": [
+    {
+     "title": "Users",
+     "color": "#334155",
+     "bg": "#f8fafc",
+     "cols": 6,
+     "cards": [
+      {
+       "icon": "users.png",
+       "title": "Developers",
+       "detail": "build and run services"
+      },
+      {
+       "icon": "lu-notebook-pen.svg",
+       "title": "Data / ML engineers",
+       "detail": "pipelines · models"
+      },
+      {
+       "icon": "lu-user-check.svg",
+       "title": "Managers / approvers",
+       "detail": "onboarding · releases"
+      },
+      {
+       "icon": "lu-life-buoy.svg",
+       "title": "SRE",
+       "detail": "on-call · reliability"
+      },
+      {
+       "icon": "lu-shield-check.svg",
+       "title": "Security",
+       "detail": "exceptions · access"
+      },
+      {
+       "icon": "lu-hand-coins.svg",
+       "title": "FinOps",
+       "detail": "cost · budgets"
+      }
+     ]
+    },
+    {
+     "title": "Front door",
+     "color": "#0369a1",
+     "bg": "#f0f9ff",
+     "cols": 4,
+     "cards": [
+      {
+       "icon": "az-front-doors.png",
+       "title": "Front Door",
+       "detail": "global edge · TLS"
+      },
+      {
+       "icon": "az-waf.png",
+       "title": "WAF",
+       "detail": "managed rules · bots · rate limit",
+       "kind": "guard"
+      },
+      {
+       "icon": "az-entra.png",
+       "title": "Microsoft Entra ID",
+       "detail": "SSO · MFA · device trust",
+       "kind": "guard"
+      },
+      {
+       "icon": "az-kubernetes-services.png",
+       "title": "AKS namespace",
+       "detail": "3 replicas · PDB · NetPol"
+      }
+     ]
+    },
+    {
+     "title": "Backstage portal",
+     "note": "catalog · templates · docs · search · permissions · scorecards",
+     "color": "#0f766e",
+     "bg": "#f0fdfa",
+     "cols": 6,
+     "cards": [
+      {
+       "icon": "lu-boxes.svg",
+       "title": "Software catalog",
+       "detail": "owners · systems · APIs"
+      },
+      {
+       "icon": "lu-layout-template.svg",
+       "title": "Golden paths",
+       "detail": "10 templates (F1–F10)"
+      },
+      {
+       "icon": "lu-book-open.svg",
+       "title": "TechDocs",
+       "detail": "docs-as-code"
+      },
+      {
+       "icon": "lu-badge-check.svg",
+       "title": "Scorecards",
+       "detail": "production readiness"
+      },
+      {
+       "icon": "lu-scale.svg",
+       "title": "Permissions",
+       "detail": "ownership-based"
+      },
+      {
+       "icon": "lu-bell.svg",
+       "title": "Notifications",
+       "detail": "Slack / Teams"
+      }
+     ]
+    },
+    {
+     "title": "Write path — as the user, through governed systems",
+     "color": "#7c3aed",
+     "bg": "#faf5ff",
+     "chain": [
+      {
+       "icon": "si-backstage.svg",
+       "label": "Template run\nvalidated inputs"
+      },
+      {
+       "icon": "si-github.svg",
+       "label": "GitHub PR\nrulesets · CODEOWNERS"
+      },
+      {
+       "icon": "si-githubactions.svg",
+       "label": "CI gates\nSAST · SCA · IaC"
+      },
+      {
+       "icon": "si-terraform.svg",
+       "label": "HCP Terraform\nplan · policy · apply"
+      },
+      {
+       "icon": "lu-ticket.svg",
+       "label": "ServiceNow\nchange · CMDB · GRC"
+      },
+      {
+       "icon": "az-entra.png",
+       "label": "Microsoft Entra ID\nJIT access"
+      },
+      {
+       "icon": "argocd.png",
+       "label": "Argo CD\nGitOps sync"
+      },
+      {
+       "icon": "az-management-groups.png",
+       "label": "Azure\ndesired state"
+      }
+     ]
+    },
+    {
+     "title": "Read path — one pane of glass",
+     "color": "#2563eb",
+     "bg": "#eff6ff",
+     "cols": 8,
+     "cards": [
+      {
+       "icon": "si-kubernetes.svg",
+       "title": "Kubernetes",
+       "detail": "read-only"
+      },
+      {
+       "icon": "argocd.png",
+       "title": "Argo CD",
+       "detail": "sync · health"
+      },
+      {
+       "icon": "si-datadog.svg",
+       "title": "Datadog",
+       "detail": "dashboards · SLOs"
+      },
+      {
+       "icon": "si-pagerduty.svg",
+       "title": "PagerDuty",
+       "detail": "on-call · incidents"
+      },
+      {
+       "icon": "saas-sonarqube.png",
+       "title": "SonarQube",
+       "detail": "quality gate"
+      },
+      {
+       "icon": "si-snyk.svg",
+       "title": "Snyk",
+       "detail": "SCA findings"
+      },
+      {
+       "icon": "lu-radar.svg",
+       "title": "Wiz",
+       "detail": "cloud risks"
+      },
+      {
+       "icon": "opencost.png",
+       "title": "OpenCost",
+       "detail": "cost per team"
+      }
+     ]
+    },
+    {
+     "title": "Foundation",
+     "color": "#64748b",
+     "bg": "#f8fafc",
+     "cols": 6,
+     "cards": [
+      {
+       "icon": "az-database-for-postgresql-servers.png",
+       "title": "Azure Database for PostgreSQL",
+       "detail": "portal DB · private"
+      },
+      {
+       "icon": "az-key-vaults.png",
+       "title": "Azure Key Vault",
+       "detail": "+ Vault via ESO"
+      },
+      {
+       "icon": "az-blob-storage.png",
+       "title": "Azure Blob Storage",
+       "detail": "TechDocs site"
+      },
+      {
+       "icon": "lu-fingerprint.svg",
+       "title": "Microsoft Entra Workload ID",
+       "detail": "no static keys"
+      },
+      {
+       "icon": "az-sentinel.png",
+       "title": "Microsoft Sentinel",
+       "detail": "audit events",
+       "kind": "detect"
+      },
+      {
+       "icon": "kyverno.png",
+       "title": "Kyverno",
+       "detail": "signed portal image",
+       "kind": "guard"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "stages",
+   "name": "ssp-e2e-lifecycle",
+   "title": "Azure Self-Service Portal — ten golden paths",
+   "subtitle": "First step · key control · outcome for each golden path; full swimlanes in docs/03-GOLDEN-PATHS-PROCESS-FLOWS.md",
+   "stages": [
+    {
+     "name": "ONBOARD",
+     "tag": "F1",
+     "color": "#0f766e",
+     "cards": [
+      {
+       "icon": "lu-user-plus.svg",
+       "title": "Open template",
+       "detail": "Onboard a product team",
+       "kind": "self"
+      },
+      {
+       "icon": "si-githubactions.svg",
+       "title": "CI checks",
+       "detail": "schema · OPA · plan",
+       "kind": "guard"
+      },
+      {
+       "icon": "lu-boxes.svg",
+       "title": "Team in catalog",
+       "detail": "welcome page",
+       "kind": "auto"
+      }
+     ]
+    },
+    {
+     "name": "NEW SERVICE",
+     "tag": "F2",
+     "color": "#7c3aed",
+     "cards": [
+      {
+       "icon": "lu-layout-template.svg",
+       "title": "Choose template",
+       "detail": "Java · Node · Python · Go",
+       "kind": "self"
+      },
+      {
+       "icon": "si-githubactions.svg",
+       "title": "First CI",
+       "detail": "reusable gates",
+       "kind": "guard"
+      },
+      {
+       "icon": "lu-badge-check.svg",
+       "title": "Catalog + scorecard",
+       "detail": "ready for prod?",
+       "kind": "auto"
+      }
+     ]
+    },
+    {
+     "name": "RESOURCE",
+     "tag": "F3",
+     "color": "#2563eb",
+     "cards": [
+      {
+       "icon": "lu-database.svg",
+       "title": "Choose resource",
+       "detail": "Azure Database for PostgreSQL · Azure Blob Storage · queue",
+       "kind": "self"
+      },
+      {
+       "icon": "opa.png",
+       "title": "Policy",
+       "detail": "Sentinel/OPA · Checkov",
+       "kind": "guard"
+      },
+      {
+       "icon": "external-secrets.png",
+       "title": "Wire to service",
+       "detail": "ExternalSecret · identity",
+       "kind": "auto"
+      }
+     ]
+    },
+    {
+     "name": "PREVIEW",
+     "tag": "F4",
+     "color": "#0891b2",
+     "cards": [
+      {
+       "icon": "lu-git-pull-request.svg",
+       "title": "Label PR",
+       "detail": "preview",
+       "kind": "self"
+      },
+      {
+       "icon": "si-githubactions.svg",
+       "title": "Build + scan",
+       "detail": "same gates",
+       "kind": "guard"
+      },
+      {
+       "icon": "lu-timer.svg",
+       "title": "Auto-delete",
+       "detail": "PR closed or 72 h",
+       "kind": "auto"
+      }
+     ]
+    },
+    {
+     "name": "SECRETS",
+     "tag": "F5",
+     "color": "#b45309",
+     "cards": [
+      {
+       "icon": "lu-key-round.svg",
+       "title": "Request secret path",
+       "detail": "service · env",
+       "kind": "self"
+      },
+      {
+       "icon": "lu-user-check.svg",
+       "title": "Approve (prod)",
+       "detail": "team lead",
+       "kind": "approve"
+      },
+      {
+       "icon": "lu-refresh-ccw.svg",
+       "title": "Rotation",
+       "detail": "scheduled / on demand",
+       "kind": "auto"
+      }
+     ]
+    },
+    {
+     "name": "RELEASE",
+     "tag": "F6",
+     "color": "#db2777",
+     "cards": [
+      {
+       "icon": "lu-rocket.svg",
+       "title": "Release",
+       "detail": "version · notes",
+       "kind": "self"
+      },
+      {
+       "icon": "lu-gavel.svg",
+       "title": "Re-verify",
+       "detail": "signature · provenance · CVE",
+       "kind": "guard"
+      },
+      {
+       "icon": "lu-archive.svg",
+       "title": "Close change",
+       "detail": "CMDB updated",
+       "kind": "auto"
+      }
+     ]
+    },
+    {
+     "name": "ACCESS",
+     "tag": "F7",
+     "color": "#0369a1",
+     "cards": [
+      {
+       "icon": "lu-key-round.svg",
+       "title": "Request access",
+       "detail": "role · duration · reason",
+       "kind": "self"
+      },
+      {
+       "icon": "az-entra.png",
+       "title": "Policy check",
+       "detail": "eligibility · SoD",
+       "kind": "guard"
+      },
+      {
+       "icon": "az-sentinel.png",
+       "title": "Audit",
+       "detail": "SIEM · review",
+       "kind": "detect"
+      }
+     ]
+    },
+    {
+     "name": "REGISTER",
+     "tag": "F8",
+     "color": "#334155",
+     "cards": [
+      {
+       "icon": "lu-file-search.svg",
+       "title": "Register",
+       "detail": "repo URL",
+       "kind": "self"
+      },
+      {
+       "icon": "si-githubactions.svg",
+       "title": "First gates",
+       "detail": "baseline findings",
+       "kind": "guard"
+      },
+      {
+       "icon": "lu-badge-check.svg",
+       "title": "Scorecard",
+       "detail": "gap list → Jira",
+       "kind": "auto"
+      }
+     ]
+    },
+    {
+     "name": "EXCEPTION",
+     "tag": "F9",
+     "color": "#dc2626",
+     "cards": [
+      {
+       "icon": "lu-shield-check.svg",
+       "title": "Request",
+       "detail": "finding · reason · controls",
+       "kind": "self"
+      },
+      {
+       "icon": "lu-scale.svg",
+       "title": "Assess",
+       "detail": "exposure · compensating",
+       "kind": "approve"
+      },
+      {
+       "icon": "lu-timer.svg",
+       "title": "Expiry",
+       "detail": "≤ 90 days → reopen",
+       "kind": "detect"
+      }
+     ]
+    },
+    {
+     "name": "RETIRE",
+     "tag": "F10",
+     "color": "#64748b",
+     "cards": [
+      {
+       "icon": "lu-trash-2.svg",
+       "title": "Request",
+       "detail": "service / team",
+       "kind": "self"
+      },
+      {
+       "icon": "lu-list-checks.svg",
+       "title": "Pre-checks",
+       "detail": "no dependants · retention",
+       "kind": "guard"
+      },
+      {
+       "icon": "lu-archive.svg",
+       "title": "Archive repo",
+       "detail": "cost close-out",
+       "kind": "auto"
+      }
+     ]
+    }
+   ],
+   "bands": [
+    {
+     "title": "Platform-as-a-product loop",
+     "color": "#0f766e",
+     "bg": "#f0fdfa",
+     "html": "<b>Measure</b> time-to-first-deploy · onboarding lead time · template adoption · ticket deflection · DORA · DevEx survey &#10140; <b>Learn</b> office hours · feedback button · ticket analysis &#10140; <b>Improve</b> versioned templates released through the same PR + CI path &#10140; <b>Announce</b> changelog in TechDocs"
+    }
+   ]
+  },
+  {
+   "kind": "swimlane",
+   "name": "ssp-flow-f1-onboard-team",
+   "lanes": [
+    "dev",
+    "portal",
+    "git",
+    "ci",
+    "appr",
+    "tf",
+    "itsm",
+    "k8s",
+    "ops"
+   ],
+   "title": "F1 · Onboard a product team",
+   "subtitle": "Requester: Engineering manager · approval: Platform team (CODEOWNERS) · target lead time: < 1 working day",
+   "steps": [
+    {
+     "lane": "dev",
+     "icon": "lu-user-plus.svg",
+     "title": "Open template",
+     "detail": "Onboard a product team",
+     "kind": "self"
+    },
+    {
+     "lane": "portal",
+     "icon": "lu-list-checks.svg",
+     "title": "Validate",
+     "detail": "Microsoft Entra ID group · cost centre · tier",
+     "kind": "auto"
+    },
+    {
+     "lane": "git",
+     "icon": "lu-git-pull-request.svg",
+     "title": "PR: tenant file",
+     "detail": "tenants/<team>.yaml + tfvars",
+     "kind": "auto"
+    },
+    {
+     "lane": "ci",
+     "icon": "si-githubactions.svg",
+     "title": "CI checks",
+     "detail": "schema · OPA · plan",
+     "kind": "guard"
+    },
+    {
+     "lane": "appr",
+     "icon": "lu-user-check.svg",
+     "title": "Platform review",
+     "detail": "quota tier · budget",
+     "kind": "approve"
+    },
+    {
+     "lane": "tf",
+     "icon": "si-terraform.svg",
+     "title": "Apply",
+     "detail": "subscriptions · budget · identities",
+     "kind": "auto"
+    },
+    {
+     "lane": "k8s",
+     "icon": "argocd.png",
+     "title": "Tenant config",
+     "detail": "ns · quota · RBAC · NetPol",
+     "kind": "auto"
+    },
+    {
+     "lane": "itsm",
+     "icon": "lu-ticket.svg",
+     "title": "ServiceNow",
+     "detail": "assignment group · CMDB",
+     "kind": "auto"
+    },
+    {
+     "lane": "ops",
+     "icon": "si-pagerduty.svg",
+     "title": "PagerDuty + Datadog",
+     "detail": "team · schedule · monitors",
+     "kind": "auto"
+    },
+    {
+     "lane": "portal",
+     "icon": "lu-boxes.svg",
+     "title": "Team in catalog",
+     "detail": "welcome page",
+     "kind": "auto"
+    }
+   ]
+  },
+  {
+   "kind": "swimlane",
+   "name": "ssp-flow-f2-new-service",
+   "lanes": [
+    "dev",
+    "portal",
+    "git",
+    "ci",
+    "sec",
+    "appr",
+    "k8s",
+    "ops"
+   ],
+   "title": "F2 · Create a new service (golden path)",
+   "subtitle": "Requester: Developer · approval: Team lead merges deployment PR · target lead time: < 1 hour to dev",
+   "steps": [
+    {
+     "lane": "dev",
+     "icon": "lu-layout-template.svg",
+     "title": "Choose template",
+     "detail": "Java · Node · Python · Go",
+     "kind": "self"
+    },
+    {
+     "lane": "portal",
+     "icon": "si-backstage.svg",
+     "title": "Scaffold",
+     "detail": "code · tests · Dockerfile · chart",
+     "kind": "auto"
+    },
+    {
+     "lane": "git",
+     "icon": "lu-folder-git-2.svg",
+     "title": "Create repo",
+     "detail": "rulesets · CODEOWNERS",
+     "kind": "auto"
+    },
+    {
+     "lane": "ci",
+     "icon": "si-githubactions.svg",
+     "title": "First CI",
+     "detail": "reusable gates",
+     "kind": "guard"
+    },
+    {
+     "lane": "sec",
+     "icon": "saas-sonarqube.png",
+     "title": "Sonar + Snyk",
+     "detail": "projects created",
+     "kind": "auto"
+    },
+    {
+     "lane": "git",
+     "icon": "lu-git-pull-request.svg",
+     "title": "GitOps PR",
+     "detail": "apps/<team>/<svc>/dev",
+     "kind": "auto"
+    },
+    {
+     "lane": "appr",
+     "icon": "lu-user-check.svg",
+     "title": "Team lead merges",
+     "detail": "dev deploy",
+     "kind": "approve"
+    },
+    {
+     "lane": "k8s",
+     "icon": "kyverno.png",
+     "title": "Deploy dev",
+     "detail": "Argo CD · Kyverno verify",
+     "kind": "guard"
+    },
+    {
+     "lane": "ops",
+     "icon": "si-datadog.svg",
+     "title": "Observability",
+     "detail": "dashboard · SLO · monitors",
+     "kind": "auto"
+    },
+    {
+     "lane": "portal",
+     "icon": "lu-badge-check.svg",
+     "title": "Catalog + scorecard",
+     "detail": "ready for prod?",
+     "kind": "auto"
+    }
+   ]
+  },
+  {
+   "kind": "swimlane",
+   "name": "ssp-flow-f3-cloud-resource",
+   "lanes": [
+    "dev",
+    "portal",
+    "git",
+    "sec",
+    "appr",
+    "tf",
+    "cloud",
+    "k8s"
+   ],
+   "title": "F3 · Request a cloud resource",
+   "subtitle": "Requester: Developer · approval: Team lead (+ platform for prod / high cost) · target lead time: < 1 working day",
+   "steps": [
+    {
+     "lane": "dev",
+     "icon": "lu-database.svg",
+     "title": "Choose resource",
+     "detail": "Azure Database for PostgreSQL · Azure Blob Storage · queue",
+     "kind": "self"
+    },
+    {
+     "lane": "portal",
+     "icon": "lu-list-checks.svg",
+     "title": "Form",
+     "detail": "sizes · tier · data class",
+     "kind": "auto"
+    },
+    {
+     "lane": "git",
+     "icon": "lu-git-pull-request.svg",
+     "title": "PR: module call",
+     "detail": "registry module vX",
+     "kind": "auto"
+    },
+    {
+     "lane": "tf",
+     "icon": "si-terraform.svg",
+     "title": "Plan + cost",
+     "detail": "speculative plan",
+     "kind": "auto"
+    },
+    {
+     "lane": "sec",
+     "icon": "opa.png",
+     "title": "Policy",
+     "detail": "Sentinel/OPA · Checkov",
+     "kind": "guard"
+    },
+    {
+     "lane": "appr",
+     "icon": "lu-user-check.svg",
+     "title": "Approve",
+     "detail": "lead · platform if prod",
+     "kind": "approve"
+    },
+    {
+     "lane": "tf",
+     "icon": "si-terraform.svg",
+     "title": "Apply",
+     "detail": "dynamic credentials",
+     "kind": "auto"
+    },
+    {
+     "lane": "cloud",
+     "icon": "az-policy.png",
+     "title": "Cloud guardrails",
+     "detail": "policy · posture scan",
+     "kind": "guard"
+    },
+    {
+     "lane": "k8s",
+     "icon": "external-secrets.png",
+     "title": "Wire to service",
+     "detail": "ExternalSecret · identity",
+     "kind": "auto"
+    }
+   ]
+  },
+  {
+   "kind": "swimlane",
+   "name": "ssp-flow-f4-preview-environment",
+   "lanes": [
+    "dev",
+    "portal",
+    "ci",
+    "k8s"
+   ],
+   "title": "F4 · Create an ephemeral preview environment",
+   "subtitle": "Requester: Developer · approval: None (nonprod, time-boxed) · target lead time: < 15 minutes",
+   "steps": [
+    {
+     "lane": "dev",
+     "icon": "lu-git-pull-request.svg",
+     "title": "Label PR",
+     "detail": "preview",
+     "kind": "self"
+    },
+    {
+     "lane": "ci",
+     "icon": "si-githubactions.svg",
+     "title": "Build + scan",
+     "detail": "same gates",
+     "kind": "guard"
+    },
+    {
+     "lane": "k8s",
+     "icon": "argocd.png",
+     "title": "Preview app",
+     "detail": "ApplicationSet PR generator",
+     "kind": "auto"
+    },
+    {
+     "lane": "k8s",
+     "icon": "kyverno.png",
+     "title": "Admission",
+     "detail": "signature · quotas",
+     "kind": "guard"
+    },
+    {
+     "lane": "ci",
+     "icon": "zap.png",
+     "title": "DAST + e2e",
+     "detail": "ZAP · Playwright",
+     "kind": "guard"
+    },
+    {
+     "lane": "portal",
+     "icon": "lu-route.svg",
+     "title": "Link on PR + portal",
+     "detail": "URL · logs",
+     "kind": "auto"
+    },
+    {
+     "lane": "k8s",
+     "icon": "lu-timer.svg",
+     "title": "Auto-delete",
+     "detail": "PR closed or 72 h",
+     "kind": "auto"
+    }
+   ]
+  },
+  {
+   "kind": "swimlane",
+   "name": "ssp-flow-f5-secrets",
+   "lanes": [
+    "dev",
+    "git",
+    "sec",
+    "appr",
+    "tf",
+    "k8s"
+   ],
+   "title": "F5 · Request a secret path and rotate secrets",
+   "subtitle": "Requester: Developer · approval: Team lead for prod paths · target lead time: < 1 hour",
+   "steps": [
+    {
+     "lane": "dev",
+     "icon": "lu-key-round.svg",
+     "title": "Request secret path",
+     "detail": "service · env",
+     "kind": "self"
+    },
+    {
+     "lane": "git",
+     "icon": "lu-git-pull-request.svg",
+     "title": "PR: Vault policy",
+     "detail": "kv/<team>/<env>/<svc>",
+     "kind": "auto"
+    },
+    {
+     "lane": "appr",
+     "icon": "lu-user-check.svg",
+     "title": "Approve (prod)",
+     "detail": "team lead",
+     "kind": "approve"
+    },
+    {
+     "lane": "tf",
+     "icon": "si-vault.svg",
+     "title": "Policy + role",
+     "detail": "Microsoft Entra Workload ID auth",
+     "kind": "auto"
+    },
+    {
+     "lane": "dev",
+     "icon": "si-vault.svg",
+     "title": "Write value",
+     "detail": "UI / CLI, never Git",
+     "kind": "self"
+    },
+    {
+     "lane": "k8s",
+     "icon": "external-secrets.png",
+     "title": "Sync",
+     "detail": "ExternalSecret",
+     "kind": "auto"
+    },
+    {
+     "lane": "sec",
+     "icon": "lu-refresh-ccw.svg",
+     "title": "Rotation",
+     "detail": "scheduled / on demand",
+     "kind": "auto"
+    }
+   ]
+  },
+  {
+   "kind": "swimlane",
+   "name": "ssp-flow-f6-release-to-prod",
+   "lanes": [
+    "dev",
+    "git",
+    "ci",
+    "appr",
+    "itsm",
+    "k8s",
+    "ops"
+   ],
+   "title": "F6 · Release to production with a ServiceNow change",
+   "subtitle": "Requester: Service owner · approval: Standard change auto-approved; normal change via CAB · target lead time: Same day in window",
+   "steps": [
+    {
+     "lane": "dev",
+     "icon": "lu-rocket.svg",
+     "title": "Release",
+     "detail": "version · notes",
+     "kind": "self"
+    },
+    {
+     "lane": "ci",
+     "icon": "lu-gavel.svg",
+     "title": "Re-verify",
+     "detail": "signature · provenance · CVE",
+     "kind": "guard"
+    },
+    {
+     "lane": "itsm",
+     "icon": "lu-ticket.svg",
+     "title": "Change request",
+     "detail": "evidence attached",
+     "kind": "auto"
+    },
+    {
+     "lane": "appr",
+     "icon": "lu-user-check.svg",
+     "title": "Approve",
+     "detail": "standard / CAB",
+     "kind": "approve"
+    },
+    {
+     "lane": "git",
+     "icon": "lu-git-pull-request.svg",
+     "title": "Prod PR merged",
+     "detail": "same digest",
+     "kind": "auto"
+    },
+    {
+     "lane": "k8s",
+     "icon": "si-argo.svg",
+     "title": "Canary",
+     "detail": "Argo Rollouts",
+     "kind": "auto"
+    },
+    {
+     "lane": "ops",
+     "icon": "si-datadog.svg",
+     "title": "SLO analysis",
+     "detail": "auto-rollback",
+     "kind": "guard"
+    },
+    {
+     "lane": "itsm",
+     "icon": "lu-archive.svg",
+     "title": "Close change",
+     "detail": "CMDB updated",
+     "kind": "auto"
+    }
+   ]
+  },
+  {
+   "kind": "swimlane",
+   "name": "ssp-flow-f7-access-request",
+   "lanes": [
+    "dev",
+    "portal",
+    "sec",
+    "appr",
+    "idp",
+    "cloud"
+   ],
+   "title": "F7 · Request access (just-in-time)",
+   "subtitle": "Requester: Any engineer · approval: Manager + resource owner · target lead time: < 4 working hours",
+   "steps": [
+    {
+     "lane": "dev",
+     "icon": "lu-key-round.svg",
+     "title": "Request access",
+     "detail": "role · duration · reason",
+     "kind": "self"
+    },
+    {
+     "lane": "portal",
+     "icon": "lu-route.svg",
+     "title": "Hand off",
+     "detail": "Entra Privileged Identity Management",
+     "kind": "auto"
+    },
+    {
+     "lane": "idp",
+     "icon": "az-entra.png",
+     "title": "Policy check",
+     "detail": "eligibility · SoD",
+     "kind": "guard"
+    },
+    {
+     "lane": "appr",
+     "icon": "lu-user-check.svg",
+     "title": "Approve",
+     "detail": "manager → owner",
+     "kind": "approve"
+    },
+    {
+     "lane": "idp",
+     "icon": "az-entra.png",
+     "title": "Grant",
+     "detail": "time-bound group",
+     "kind": "auto"
+    },
+    {
+     "lane": "cloud",
+     "icon": "az-entra.png",
+     "title": "Azure + K8s access",
+     "detail": "via groups",
+     "kind": "auto"
+    },
+    {
+     "lane": "sec",
+     "icon": "az-sentinel.png",
+     "title": "Audit",
+     "detail": "SIEM · review",
+     "kind": "detect"
+    }
+   ]
+  },
+  {
+   "kind": "swimlane",
+   "name": "ssp-flow-f8-register-existing",
+   "lanes": [
+    "dev",
+    "portal",
+    "git",
+    "ci",
+    "itsm"
+   ],
+   "title": "F8 · Register an existing (brownfield) service",
+   "subtitle": "Requester: Service owner · approval: None · target lead time: < 1 day",
+   "steps": [
+    {
+     "lane": "dev",
+     "icon": "lu-file-search.svg",
+     "title": "Register",
+     "detail": "repo URL",
+     "kind": "self"
+    },
+    {
+     "lane": "portal",
+     "icon": "si-backstage.svg",
+     "title": "Generate entity",
+     "detail": "catalog-info.yaml",
+     "kind": "auto"
+    },
+    {
+     "lane": "git",
+     "icon": "lu-git-pull-request.svg",
+     "title": "PR",
+     "detail": "+ CI caller workflow",
+     "kind": "auto"
+    },
+    {
+     "lane": "ci",
+     "icon": "si-githubactions.svg",
+     "title": "First gates",
+     "detail": "baseline findings",
+     "kind": "guard"
+    },
+    {
+     "lane": "itsm",
+     "icon": "lu-ticket.svg",
+     "title": "Link CMDB",
+     "detail": "business service",
+     "kind": "auto"
+    },
+    {
+     "lane": "portal",
+     "icon": "lu-badge-check.svg",
+     "title": "Scorecard",
+     "detail": "gap list → Jira",
+     "kind": "auto"
+    }
+   ]
+  },
+  {
+   "kind": "swimlane",
+   "name": "ssp-flow-f9-security-exception",
+   "lanes": [
+    "dev",
+    "git",
+    "sec",
+    "itsm"
+   ],
+   "title": "F9 · Request a security exception (risk acceptance)",
+   "subtitle": "Requester: Service owner · approval: Security owner (CISO delegate for critical) · target lead time: < 3 working days",
+   "steps": [
+    {
+     "lane": "dev",
+     "icon": "lu-shield-check.svg",
+     "title": "Request",
+     "detail": "finding · reason · controls",
+     "kind": "self"
+    },
+    {
+     "lane": "itsm",
+     "icon": "lu-ticket.svg",
+     "title": "GRC record",
+     "detail": "risk acceptance",
+     "kind": "auto"
+    },
+    {
+     "lane": "sec",
+     "icon": "lu-scale.svg",
+     "title": "Assess",
+     "detail": "exposure · compensating",
+     "kind": "approve"
+    },
+    {
+     "lane": "git",
+     "icon": "lu-git-pull-request.svg",
+     "title": "Ignore entry",
+     "detail": "expiry + ticket id",
+     "kind": "auto"
+    },
+    {
+     "lane": "sec",
+     "icon": "lu-timer.svg",
+     "title": "Expiry",
+     "detail": "≤ 90 days → reopen",
+     "kind": "detect"
+    }
+   ]
+  },
+  {
+   "kind": "swimlane",
+   "name": "ssp-flow-f10-decommission",
+   "lanes": [
+    "dev",
+    "portal",
+    "git",
+    "appr",
+    "tf",
+    "itsm",
+    "k8s"
+   ],
+   "title": "F10 · Decommission a service or offboard a team",
+   "subtitle": "Requester: Service owner · approval: Owner + platform; data owner for retention · target lead time: < 2 working days",
+   "steps": [
+    {
+     "lane": "dev",
+     "icon": "lu-trash-2.svg",
+     "title": "Request",
+     "detail": "service / team",
+     "kind": "self"
+    },
+    {
+     "lane": "portal",
+     "icon": "lu-list-checks.svg",
+     "title": "Pre-checks",
+     "detail": "no dependants · retention",
+     "kind": "guard"
+    },
+    {
+     "lane": "git",
+     "icon": "lu-git-pull-request.svg",
+     "title": "Removal PR",
+     "detail": "GitOps · tfvars",
+     "kind": "auto"
+    },
+    {
+     "lane": "appr",
+     "icon": "lu-user-check.svg",
+     "title": "Approve",
+     "detail": "owner · platform · data",
+     "kind": "approve"
+    },
+    {
+     "lane": "k8s",
+     "icon": "argocd.png",
+     "title": "Prune",
+     "detail": "workloads · namespaces",
+     "kind": "auto"
+    },
+    {
+     "lane": "tf",
+     "icon": "si-terraform.svg",
+     "title": "Destroy",
+     "detail": "soft-delete / retain",
+     "kind": "auto"
+    },
+    {
+     "lane": "itsm",
+     "icon": "lu-ticket.svg",
+     "title": "Retire CI",
+     "detail": "CMDB · on-call",
+     "kind": "auto"
+    },
+    {
+     "lane": "git",
+     "icon": "lu-archive.svg",
+     "title": "Archive repo",
+     "detail": "cost close-out",
+     "kind": "auto"
+    }
+   ]
+  }
+ ]
+}

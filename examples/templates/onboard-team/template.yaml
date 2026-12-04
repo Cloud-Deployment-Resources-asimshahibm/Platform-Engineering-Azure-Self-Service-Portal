@@ -1,0 +1,46 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: onboard-team
+  title: Onboard a product team
+  description: Subscriptions, namespaces, quotas, RBAC, budgets, identities, ServiceNow group, PagerDuty and Datadog teams — via one reviewed PR.
+  annotations:
+    platform.io/template-version: 1.1.0
+spec:
+  owner: group:default/team-platform
+  type: tenant
+  parameters:
+    - title: Team
+      required: [slug, group, costCentre, tier]
+      properties:
+        slug: { title: Team slug, type: string, pattern: '^[a-z][a-z0-9-]{1,19}$' }
+        group: { title: Microsoft Entra ID group, type: string, ui:field: EntityPicker, ui:options: { catalogFilter: { kind: Group } } }
+        costCentre: { title: Cost centre, type: string, pattern: '^CC-[0-9]{4}$' }
+        tier: { title: Quota tier, type: string, enum: [S, M, L, XL] }
+        environments: { title: Environments, type: array, items: { type: string, enum: [dev, test, staging, prod] }, uniqueItems: true, ui:widget: checkboxes }
+    - title: Repository
+      properties:
+        repoUrl:
+          type: string
+          default: github.com?owner=Cloud-Deployment-Resources-asimshahibm&repo=platform-tenants
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts: [github.com]
+            requestUserCredentials: { secretsKey: USER_OAUTH_TOKEN, additionalScopes: { github: [repo] } }
+  steps:
+    - id: render
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values: { slug: "${{ parameters.slug }}", group: "${{ parameters.group }}", costCentre: "${{ parameters.costCentre }}", tier: "${{ parameters.tier }}", environments: "${{ parameters.environments }}" }
+    - id: pr
+      action: publish:github:pull-request
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        branchName: onboard-${{ parameters.slug }}
+        title: "Onboard ${{ parameters.slug }} (tier ${{ parameters.tier }})"
+        description: Platform team review required (CODEOWNERS).
+        token: ${{ secrets.USER_OAUTH_TOKEN }}
+  output:
+    links:
+      - { title: Onboarding PR, url: "${{ steps.pr.output.remoteUrl }}" }

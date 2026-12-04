@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: backstage
+  namespace: argocd
+spec:
+  project: platform
+  sources:
+    - repoURL: ghcr.io/backstage/charts
+      chart: backstage
+      targetRevision: 2.8.2            # pin; Renovate bumps
+      helm:
+        valueFiles: [$values/apps/platform/backstage/values-prod.yaml]
+    - repoURL: https://github.com/Cloud-Deployment-Resources-asimshahibm/gitops-platform.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: backstage
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=false]

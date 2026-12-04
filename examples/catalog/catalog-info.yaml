@@ -1,0 +1,25 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payments-api
+  description: Payments REST API
+  labels:
+    app-id: APP-1042
+    cost-center: CC-4410
+    data-class: confidential
+  annotations:
+    github.com/project-slug: Cloud-Deployment-Resources-asimshahibm/payments-api
+    backstage.io/techdocs-ref: dir:.
+    backstage.io/kubernetes-id: payments-api
+    argocd/app-name: payments-api-prod
+    datadoghq.com/dashboard-url: https://app.datadoghq.com/dashboard/abc-123
+    pagerduty.com/service-id: PABC123
+    sonarqube.org/project-key: payments-api
+    servicenow.com/ci-sys-id: 0123456789abcdef0123456789abcdef
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-payments
+  system: payments-core
+  providesApis: [payments-api-v2]
+  dependsOn: [resource:default/payments-db-prod]

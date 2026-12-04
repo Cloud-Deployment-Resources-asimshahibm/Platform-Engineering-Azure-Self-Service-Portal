@@ -1,0 +1,35 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: release-to-prod
+  title: Release to production
+  description: Re-verifies the artefact, creates the ServiceNow change and opens the prod promotion PR (same digest).
+  annotations:
+    platform.io/template-version: 1.2.0
+spec:
+  owner: group:default/team-platform
+  type: action
+  parameters:
+    - title: Release
+      required: [service, version]
+      properties:
+        service: { title: Service, type: string, ui:field: EntityPicker, ui:options: { catalogFilter: { kind: Component } } }
+        version: { title: Version (git tag), type: string, pattern: '^v[0-9]+\.[0-9]+\.[0-9]+$' }
+        notes: { title: Release notes, type: string, maxLength: 2000, ui:widget: textarea }
+        repoUrl:
+          type: string
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts: [github.com]
+            requestUserCredentials: { secretsKey: USER_OAUTH_TOKEN, additionalScopes: { github: [workflow] } }
+  steps:
+    - id: dispatch
+      name: Start release workflow (re-verify → ServiceNow change → prod PR)
+      action: github:actions:dispatch
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        workflowId: release.yml
+        branchOrTagName: ${{ parameters.version }}
+        workflowInputs:
+          notes: ${{ parameters.notes }}
+        token: ${{ secrets.USER_OAUTH_TOKEN }}

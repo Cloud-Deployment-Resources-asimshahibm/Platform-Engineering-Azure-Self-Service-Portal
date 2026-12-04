@@ -1,0 +1,27 @@
+# .github/workflows/techdocs.yml — build TechDocs in CI and publish to Azure Blob Storage (portal only reads).
+name: techdocs
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "mkdocs.yml"]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: docs
+    steps:
+      - uses: actions/checkout@<sha>
+      - uses: actions/setup-python@<sha>
+        with: { python-version: "3.12" }
+      - run: pip install mkdocs-techdocs-core && npm install -g @techdocs/cli
+      - uses: azure/login@<sha>
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - run: techdocs-cli generate --no-docker --verbose
+      - run: >
+          techdocs-cli publish --publisher-type azureBlobStorage --storage-name techdocs --azureAccountName "${{ vars.TECHDOCS_STORAGE_ACCOUNT }}"
+          --entity "default/Component/${{ github.event.repository.name }}"

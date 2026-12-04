@@ -1,0 +1,29 @@
+# Helm values for the Backstage chart (oci://ghcr.io/backstage/charts/backstage). Image by digest (written by CI).
+backstage:
+  image:
+    registry: <registry>
+    repository: platform/backstage
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  replicas: 3
+  args: ["--config", "app-config.yaml", "--config", "app-config.production.yaml"]
+  extraEnvVarsSecrets: [backstage-secrets]
+  podLabels: { azure.workload.identity/use: "true" }
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { memory: 2Gi }
+  podSecurityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+  containerSecurityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+  readinessProbe: { httpGet: { path: /.backstage/health/v1/readiness, port: 7007 } }
+  livenessProbe: { httpGet: { path: /.backstage/health/v1/liveness, port: 7007 } }
+serviceAccount:
+  create: true
+  name: backstage
+  annotations: { azure.workload.identity/client-id: <client-id> }
+postgresql:
+  enabled: false
+ingress:
+  enabled: true
+  host: portal.<domain>
+  tls: { enabled: true, secretName: portal-tls }
+metrics:
+  serviceMonitor: { enabled: true }
