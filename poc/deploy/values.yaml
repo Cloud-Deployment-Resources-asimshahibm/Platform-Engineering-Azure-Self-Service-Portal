@@ -1,0 +1,42 @@
+# Backstage Helm chart values for the POC portal. The image digest is written by CI (poc-portal workflow) via PR.
+backstage:
+  image:
+    registry: pocexampleacr.azurecr.io
+    repository: backstage
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  replicas: 2
+  command: ["node", "packages/backend"]
+  args: ["--config", "app-config.yaml", "--config", "app-config.production.yaml"]
+  extraEnvVarsSecrets: [portal-secrets]
+  extraEnvVars:
+    - { name: PORTAL_REPO_URL, value: "https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Self-Service-Portal" }
+    - { name: POSTGRES_HOST, value: portal-postgres }
+    - { name: POSTGRES_PORT, value: "5432" }
+    - { name: POSTGRES_USER, value: backstage }
+    - name: K8S_READER_TOKEN
+      valueFrom:
+        secretKeyRef: { name: backstage-reader-token, key: token }
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { memory: 1536Mi }
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 1000
+    seccompProfile: { type: RuntimeDefault }
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: false   # Backstage writes to /tmp and the techdocs cache
+    capabilities: { drop: [ALL] }
+  readinessProbe:
+    httpGet: { path: /.backstage/health/v1/readiness, port: 7007 }
+  livenessProbe:
+    httpGet: { path: /.backstage/health/v1/liveness, port: 7007 }
+    initialDelaySeconds: 60
+serviceAccount:
+  create: true
+  name: developer-portal
+postgresql:
+  enabled: false                     # POC Postgres in manifests/postgres.yaml (managed database in production)
+ingress:
+  enabled: false                     # exposed through the platform Gateway (manifests/httproute.yaml)

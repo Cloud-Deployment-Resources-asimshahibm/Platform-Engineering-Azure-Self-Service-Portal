@@ -1272,6 +1272,117 @@
      "kind": "auto"
     }
    ]
+  },
+  {
+   "kind": "layers",
+   "name": "poc-architecture",
+   "title": "POC — Azure Self-Service Portal on the Developer Platform POC",
+   "subtitle": "Backstage runs on the platform cluster; golden paths open pull requests as the signed-in user; Argo CD deploys the result",
+   "bands": [
+    {
+     "title": "Golden-path flow",
+     "color": "#7c3aed",
+     "bg": "#faf5ff",
+     "chain": [
+      {
+       "icon": "users.png",
+       "label": "Engineer\nsigns in with GitHub"
+      },
+      {
+       "icon": "si-backstage.svg",
+       "label": "Portal\ntemplate form"
+      },
+      {
+       "icon": "lu-git-pull-request.svg",
+       "label": "Pull request\nas the user"
+      },
+      {
+       "icon": "si-githubactions.svg",
+       "label": "CI gates\nscan · sign"
+      },
+      {
+       "icon": "lu-user-check.svg",
+       "label": "Review\nmerge"
+      },
+      {
+       "icon": "argocd.png",
+       "label": "Argo CD\nsync"
+      },
+      {
+       "icon": "kyverno.png",
+       "label": "Kyverno\nadmission"
+      },
+      {
+       "icon": "az-kubernetes-services.png",
+       "label": "Team namespace\nrunning"
+      }
+     ]
+    },
+    {
+     "title": "Portal on the platform cluster",
+     "color": "#0f766e",
+     "bg": "#f0fdfa",
+     "cols": 6,
+     "cards": [
+      {
+       "icon": "si-backstage.svg",
+       "title": "Backstage 1.57",
+       "detail": "catalog · scaffolder · TechDocs"
+      },
+      {
+       "icon": "lu-database.svg",
+       "title": "PostgreSQL 17",
+       "detail": "StatefulSet · PV"
+      },
+      {
+       "icon": "external-secrets.png",
+       "title": "ExternalSecret",
+       "detail": "from Azure Key Vault"
+      },
+      {
+       "icon": "si-kubernetes.svg",
+       "title": "Read-only K8s view",
+       "detail": "ClusterRole · no secrets"
+      },
+      {
+       "icon": "lu-network.svg",
+       "title": "Envoy Gateway route",
+       "detail": "HTTPRoute · NetworkPolicy"
+      },
+      {
+       "icon": "lu-file-signature.svg",
+       "title": "Signed image",
+       "detail": "Trivy · SBOM · cosign"
+      }
+     ]
+    },
+    {
+     "title": "Golden paths",
+     "color": "#2563eb",
+     "bg": "#eff6ff",
+     "cols": 3,
+     "cards": [
+      {
+       "icon": "lu-user-plus.svg",
+       "title": "Onboard a team",
+       "detail": "namespace · quota · RBAC · default-deny",
+       "kind": "self"
+      },
+      {
+       "icon": "lu-layout-template.svg",
+       "title": "New Python service",
+       "detail": "repo · CI · catalog · GitOps PR",
+       "kind": "self"
+      },
+      {
+       "icon": "lu-key-round.svg",
+       "title": "Request a secret",
+       "detail": "ExternalSecret PR · value in the vault",
+       "kind": "self"
+      }
+     ]
+    }
+   ]
   }
  ]
 }

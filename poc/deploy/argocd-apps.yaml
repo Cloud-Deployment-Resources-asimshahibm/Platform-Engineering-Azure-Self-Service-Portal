@@ -1,0 +1,44 @@
+# Apply once to the platform POC cluster: kubectl apply -f poc/deploy/argocd-apps.yaml
+# Argo CD (installed by the Developer Platform POC) then keeps the portal in sync with this repository.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: developer-portal-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Self-Service-Portal.git
+    targetRevision: main
+    path: poc/deploy/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: developer-portal
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: developer-portal
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://backstage.github.io/charts
+      chart: backstage
+      targetRevision: 2.8.2
+      helm:
+        releaseName: developer-portal
+        valueFiles: [$values/poc/deploy/values.yaml]
+    - repoURL: https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Self-Service-Portal.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: developer-portal
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

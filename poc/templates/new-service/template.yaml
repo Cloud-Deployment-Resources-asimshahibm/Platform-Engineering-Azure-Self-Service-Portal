@@ -1,0 +1,93 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: new-service
+  title: New Python service (golden path)
+  description: Repository with a FastAPI service, tests, hardened Dockerfile, DevSecOps CI (scan, SBOM, sign) and catalog entry. The first build opens a GitOps PR that deploys it to your team namespace.
+  tags: [python, fastapi, recommended]
+  annotations:
+    platform.io/template-version: 1.0.0
+spec:
+  owner: group:default/platform-team
+  type: service
+  parameters:
+    - title: Service
+      required: [name, owner, team]
+      properties:
+        name:
+          title: Name
+          type: string
+          pattern: '^[a-z][a-z0-9-]{2,39}$'
+        description:
+          title: Description
+          type: string
+          maxLength: 200
+        owner:
+          title: Owner group
+          type: string
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind: Group
+        team:
+          title: Team namespace to deploy into
+          type: string
+          pattern: '^[a-z][a-z0-9-]{1,19}$'
+    - title: Repository
+      required: [repoUrl]
+      properties:
+        repoUrl:
+          title: New repository
+          type: string
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts: [github.com]
+            allowedOwners: [Cloud-Deployment-Resources-asimshahibm]
+            requestUserCredentials:
+              secretsKey: USER_OAUTH_TOKEN
+              additionalScopes:
+                github: [repo, workflow]
+  steps:
+    - id: fetch
+      name: Render skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        copyWithoutTemplating: [.github/workflows/*]
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          owner: ${{ parameters.owner }}
+          team: ${{ parameters.team }}
+          repoSlug: ${{ (parameters.repoUrl | parseRepoUrl).owner }}/${{ (parameters.repoUrl | parseRepoUrl).repo }}
+    - id: publish
+      name: Create repository
+      action: publish:github
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        description: ${{ parameters.description }}
+        repoVisibility: public
+        defaultBranch: main
+        protectDefaultBranch: true
+        requireCodeOwnerReviews: false
+        topics: [platform-golden-path]
+        token: ${{ secrets.USER_OAUTH_TOKEN }}
+    - id: register
+      name: Register in catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps.publish.output.remoteUrl }}
+      - title: Open in catalog
+        icon: catalog
+        entityRef: ${{ steps.register.output.entityRef }}
+    text:
+      - title: Next steps
+        content: |
+          1. In the new repository create the GitHub Environment **poc** and the repository variables printed by the platform POC (`make deploy`).
+          2. Add the secret **GITOPS_TOKEN** (fine-grained token with *contents* and *pull requests* write on `Platform-Engineering-Azure-Developer-Platform`).
+          3. Push a change: CI scans, builds, signs and opens a GitOps PR in the platform repository. Merge it to deploy.

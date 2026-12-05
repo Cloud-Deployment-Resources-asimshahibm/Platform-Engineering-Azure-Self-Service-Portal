@@ -1,0 +1,49 @@
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: platform
+spec:
+  owner: group:default/platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: developer-platform
+  description: Azure developer platform POC
+  links:
+    - url: https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Developer-Platform/tree/main/poc
+      title: Platform POC
+spec:
+  owner: group:default/platform-team
+  domain: platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: sample-api
+  description: Sample service deployed through the platform golden path
+  annotations:
+    github.com/project-slug: Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Developer-Platform
+    backstage.io/kubernetes-id: sample-api
+    backstage.io/kubernetes-namespace: sample-api
+  tags: [python, fastapi]
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/platform-team
+  system: developer-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: developer-portal
+  description: This portal (Backstage)
+  annotations:
+    github.com/project-slug: Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Self-Service-Portal
+    backstage.io/kubernetes-id: developer-portal
+    backstage.io/kubernetes-namespace: developer-portal
+spec:
+  type: website
+  lifecycle: experimental
+  owner: group:default/platform-team
+  system: developer-platform

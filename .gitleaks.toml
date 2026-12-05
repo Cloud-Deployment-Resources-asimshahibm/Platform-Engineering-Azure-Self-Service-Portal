@@ -1,0 +1,7 @@
+# Extends the default rules; the vendored Yarn release (.yarn/releases) is a third-party bundle, not our code.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Vendored Yarn release binary"
+paths = ['''poc/portal/\.yarn/releases/.*''', '''portal/\.yarn/releases/.*''']

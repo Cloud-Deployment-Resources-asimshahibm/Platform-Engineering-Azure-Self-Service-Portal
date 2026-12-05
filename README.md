@@ -1,11 +1,11 @@
-# Platform Engineering — Azure Self-Service Portal
+# Cloud DevOps & Platform Engineering Series: Design and Implementation of Enterprise "Developer Platform" and "Self-Service Portal" on AWS and Azure Platforms
+
+## Part 4 of 4 — Enterprise Self-Service Portal on Azure: design, production runbooks and a deployment-ready POC
 
 **An enterprise developer portal (Backstage) on Microsoft Azure: the front door to the
 [Azure Developer Platform](https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Developer-Platform).**
-Part of the *Platform Engineering* series:
-[Azure Developer Platform](https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Developer-Platform) ·
-[Azure Self-Service Portal](https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Self-Service-Portal) ·
-[AWS Self-Service Portal](https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-AWS-Self-Service-Portal)
+
+**Series:** [1. AWS Developer Platform](https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-AWS-Developer-Platform) · [2. AWS Self-Service Portal](https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-AWS-Self-Service-Portal) · [3. Azure Developer Platform](https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Developer-Platform) · [4. Azure Self-Service Portal](https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Self-Service-Portal)
 
 ---
 
@@ -158,7 +158,25 @@ Each flow, step by step with actor, tool and output: [docs/03-GOLDEN-PATHS-PROCE
 | [RB-11](runbooks/RB-11-backup-dr.md) | Backup, restore and DR for the portal | 4 |
 | [RB-12](runbooks/RB-12-incidents-and-troubleshooting.md) | Incidents, security events and troubleshooting | 4 |
 
-## 5. Documents
+## 5. POC implementation (deployment-ready)
+
+A working Backstage portal for this design lives in **[poc/](poc/README.md)**. It deploys onto the
+[Azure Developer Platform POC](https://github.com/Cloud-Deployment-Resources-asimshahibm/Platform-Engineering-Azure-Developer-Platform/tree/main/poc) through Argo CD:
+
+| Part | What the POC contains |
+|---|---|
+| Portal app | Backstage 1.57 (new frontend and backend systems), GitHub sign-in limited to catalog users, catalog, scaffolder, TechDocs, Kubernetes view |
+| Golden paths | **Onboard a team** (namespace, quota, RBAC, default-deny), **New Python service** (repo, DevSecOps CI, catalog, GitOps PR), **Request a secret** (ExternalSecret; value stays in Azure Key Vault) |
+| Delivery | `poc-portal` workflow: type-check → build → Trivy scan before push → SBOM → cosign → digest PR; Argo CD deploys the Backstage Helm chart |
+| Runtime security | PSS restricted namespace, non-root containers, NetworkPolicies, read-only Kubernetes access, secrets from the cloud vault via External Secrets |
+
+```bash
+cd poc && make secrets && make deploy && make verify
+```
+
+![Portal POC](diagrams/poc-architecture.png)
+
+## 6. Documents
 
 | Document | Contents |
 |---|---|
@@ -169,7 +187,7 @@ Each flow, step by step with actor, tool and output: [docs/03-GOLDEN-PATHS-PROCE
 | [examples/](examples/README.md) | Starter configuration |
 | [diagrams/](diagrams/) | Architecture, lifecycle and ten golden-path swimlanes |
 
-## 6. Sources
+## 7. Sources
 
 - ServiceNow: ~90% of the Fortune 500 use ServiceNow (as of May 2026) — [source](https://s205.q4cdn.com/916135447/files/doc_downloads/2026/07/Q2-2026-Fact-Sheet-final.pdf)
 - GitHub Enterprise: Used by more than 90% of the Fortune 100 — [source](https://github.com/newsroom)

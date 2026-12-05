@@ -1,0 +1,74 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: request-secret
+  title: Request an application secret
+  description: Adds an ExternalSecret to your team's namespace so a value stored in Azure Key Vault appears as a Kubernetes Secret — no secret ever lands in Git.
+  tags: [security, secrets]
+  annotations:
+    platform.io/template-version: 1.0.0
+spec:
+  owner: group:default/platform-team
+  type: resource
+  parameters:
+    - title: Secret
+      required: [team, name]
+      properties:
+        team:
+          title: Team namespace
+          type: string
+          pattern: '^[a-z][a-z0-9-]{1,19}$'
+        name:
+          title: Secret name
+          type: string
+          pattern: '^[a-z][a-z0-9-]{1,40}$'
+        keys:
+          title: Keys inside the secret (JSON properties)
+          type: array
+          items: { type: string, pattern: '^[a-zA-Z_][a-zA-Z0-9_]{0,40}$' }
+          default: [value]
+    - title: Platform repository
+      required: [repoUrl]
+      properties:
+        repoUrl:
+          title: Platform repository
+          type: string
+          default: github.com?owner=Cloud-Deployment-Resources-asimshahibm&repo=Platform-Engineering-Azure-Developer-Platform
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts: [github.com]
+            allowedOwners: [Cloud-Deployment-Resources-asimshahibm]
+            allowedRepos: [Platform-Engineering-Azure-Developer-Platform]
+            requestUserCredentials:
+              secretsKey: USER_OAUTH_TOKEN
+              additionalScopes:
+                github: [repo]
+  steps:
+    - id: render
+      name: Render ExternalSecret
+      action: fetch:template
+      input:
+        url: ./skeleton
+        targetPath: ./poc/gitops/tenants/${{ parameters.team }}
+        values:
+          team: ${{ parameters.team }}
+          name: ${{ parameters.name }}
+          keys: ${{ parameters.keys }}
+    - id: pr
+      name: Open pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        branchName: secret/${{ parameters.team }}-${{ parameters.name }}
+        title: 'Secret ${{ parameters.name }} for ${{ parameters.team }}'
+        description: |
+          After merge, store the value as Key Vault secret `${{ parameters.team }}-${{ parameters.name }}` (JSON with keys ${{ parameters.keys | join(', ') }}).
+        token: ${{ secrets.USER_OAUTH_TOKEN }}
+  output:
+    text:
+      - title: Next step
+        content: |
+          Store the value as **Key Vault secret `${{ parameters.team }}-${{ parameters.name }}`**. External Secrets syncs it within an hour (or on annotation change).
+    links:
+      - title: Pull request
+        url: ${{ steps.pr.output.remoteUrl }}

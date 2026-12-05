@@ -1,0 +1,74 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: onboard-team
+  title: Onboard a team
+  description: Creates the team's namespace with quota, limits, default-deny networking and RBAC — through a reviewed pull request to the platform repository.
+  tags: [platform, tenancy]
+  annotations:
+    platform.io/template-version: 1.0.0
+spec:
+  owner: group:default/platform-team
+  type: tenant
+  parameters:
+    - title: Team
+      required: [slug, idpGroup, tier]
+      properties:
+        slug:
+          title: Team slug (namespace name)
+          type: string
+          pattern: '^[a-z][a-z0-9-]{1,19}$'
+        idpGroup:
+          title: Entra group object id
+          type: string
+          pattern: '^[0-9a-f-]{36}$'
+        tier:
+          title: Quota tier
+          type: string
+          enum: [small, medium]
+          enumNames: ['small — 4 CPU / 8 GiB', 'medium — 8 CPU / 16 GiB']
+          default: small
+    - title: Platform repository
+      required: [repoUrl]
+      properties:
+        repoUrl:
+          title: Platform repository
+          type: string
+          default: github.com?owner=Cloud-Deployment-Resources-asimshahibm&repo=Platform-Engineering-Azure-Developer-Platform
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts: [github.com]
+            allowedOwners: [Cloud-Deployment-Resources-asimshahibm]
+            allowedRepos: [Platform-Engineering-Azure-Developer-Platform]
+            requestUserCredentials:
+              secretsKey: USER_OAUTH_TOKEN
+              additionalScopes:
+                github: [repo]
+  steps:
+    - id: render
+      name: Render tenant manifests
+      action: fetch:template
+      input:
+        url: ./skeleton
+        targetPath: ./poc/gitops/tenants/${{ parameters.slug }}
+        values:
+          slug: ${{ parameters.slug }}
+          idpGroup: ${{ parameters.idpGroup }}
+          cpu: ${{ '4' if parameters.tier == 'small' else '8' }}
+          memory: ${{ '8Gi' if parameters.tier == 'small' else '16Gi' }}
+          requestedBy: ${{ user.entity.metadata.name }}
+    - id: pr
+      name: Open onboarding pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        branchName: onboard/${{ parameters.slug }}
+        title: 'Onboard team ${{ parameters.slug }} (${{ parameters.tier }})'
+        description: |
+          Requested by ${{ user.entity.metadata.name }} through the developer portal.
+          Platform team: check the group mapping and quota tier, then merge. Argo CD creates the namespace.
+        token: ${{ secrets.USER_OAUTH_TOKEN }}
+  output:
+    links:
+      - title: Onboarding pull request
+        url: ${{ steps.pr.output.remoteUrl }}

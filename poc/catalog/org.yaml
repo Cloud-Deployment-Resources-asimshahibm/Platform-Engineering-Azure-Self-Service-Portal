@@ -1,0 +1,30 @@
+# People must be listed here to sign in (GitHub username = User entity name).
+# Onboarding a person is a pull request to this file — reviewed by the platform team.
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  description: Owns the developer platform and the portal
+spec:
+  type: team
+  children: []
+  members: [asimshahibm]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: demo-team
+  description: Example product team (tenant namespace demo-team)
+spec:
+  type: team
+  children: []
+  members: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: asimshahibm
+spec:
+  profile:
+    displayName: Asim Khan
+  memberOf: [platform-team]

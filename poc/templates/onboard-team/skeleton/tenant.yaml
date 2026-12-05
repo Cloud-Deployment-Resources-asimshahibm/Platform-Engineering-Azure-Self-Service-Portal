@@ -1,0 +1,70 @@
+# Tenant ${{ values.slug }} — created by the developer portal for ${{ values.requestedBy }}.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ${{ values.slug }}
+  labels:
+    platform.io/tenant: ${{ values.slug }}
+    platform.io/policy: enforced
+    platform.io/expose: "true"
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: tenant-quota
+  namespace: ${{ values.slug }}
+spec:
+  hard:
+    requests.cpu: "${{ values.cpu }}"
+    requests.memory: ${{ values.memory }}
+    pods: "50"
+    services.loadbalancer: "0"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defaults
+  namespace: ${{ values.slug }}
+spec:
+  limits:
+    - type: Container
+      default: { memory: 512Mi }
+      defaultRequest: { cpu: 100m, memory: 128Mi }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: ${{ values.slug }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-gateway
+  namespace: ${{ values.slug }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: team-edit
+  namespace: ${{ values.slug }}
+subjects:
+  - kind: Group
+    name: "${{ values.idpGroup }}"
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: edit
+  apiGroup: rbac.authorization.k8s.io

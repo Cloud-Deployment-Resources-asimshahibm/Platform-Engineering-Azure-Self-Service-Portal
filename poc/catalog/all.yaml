@@ -1,0 +1,12 @@
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: portal-poc
+  description: Everything the POC portal shows — organisation, platform system and golden-path templates
+spec:
+  targets:
+    - ./org.yaml
+    - ./platform.yaml
+    - ../templates/onboard-team/template.yaml
+    - ../templates/new-service/template.yaml
+    - ../templates/request-secret/template.yaml
