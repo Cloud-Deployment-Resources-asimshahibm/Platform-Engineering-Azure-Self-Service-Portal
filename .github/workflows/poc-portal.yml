@@ -1,11 +1,7 @@
 # Portal image pipeline: type-check → build → scan before push → SBOM → sign → GitOps PR (values.yaml digest).
 name: poc-portal
 on:
-  pull_request:
-    paths: ["poc/portal/**", ".github/workflows/poc-portal.yml"]
-  push:
-    branches: [main]
-    paths: ["poc/portal/**", ".github/workflows/poc-portal.yml"]
+  # Manual only: run from Actions → Run workflow once the POC cloud account and repo variables exist.
   workflow_dispatch:
 permissions:
   contents: read
