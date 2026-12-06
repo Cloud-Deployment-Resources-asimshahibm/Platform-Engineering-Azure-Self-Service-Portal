@@ -17,13 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with: { persist-credentials: false }
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with: { node-version: 24 }
-      - run: corepack enable && yarn install --immutable
-      - run: yarn tsc
-      - run: yarn --cwd packages/backend build
-      - name: Dependency audit (fail on critical)
-        run: yarn npm audit --all --recursive --severity critical
       - name: Secret scan (gitleaks CLI, checksum-verified; no licence needed)
         working-directory: ${{ github.workspace }}
         env:
@@ -36,6 +29,13 @@ jobs:
           echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" dir . --no-banner --redact --exit-code 1
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: 24 }
+      - run: corepack enable && yarn install --immutable
+      - run: yarn tsc
+      - run: yarn --cwd packages/backend build
+      - name: Dependency audit (fail on critical)
+        run: yarn npm audit --all --recursive --severity critical
 
   image:
     needs: check
